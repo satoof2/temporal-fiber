@@ -1,0 +1,23 @@
+\subsection{Block lengths given in binary}\label{sec:blocks}
+
+If $c_t=c_{t+1}=d_t$, columns $t$ and $t+1$ agree in every realization. Contract such stretches and let $L_1,\ldots,L_q$ be their positive lengths. Write $C$ for the block totals and $D$ for the adjacent overlaps between blocks. Here we allow the input to specify $(L,C,D,r)$ directly, with the lengths and scores in binary. A solution is returned in the same compressed format. Its $i$th row must have weighted score $s_L(w)=\sum_j L_jw_j=r_i$.
+
+\begin{blockresult}
+Replace $s$ by $s_L$ in the greedy rule on $q$ positions, obtaining volume $G_L$. Then $G_L=G_*$ for the expanded instance and
+\[
+        G_L\le 2^H .
+\]
+The sparse table of Theorem~\ref{thm:row} requires $O^*(G_L)$ time and space with polynomial factors in the \emph{compressed} input length, and polynomial expected time per compressed sample.
+\end{blockresult}
+
+\begin{proof}
+For $q=1$ check $r_i\in\{0,L_1\}$ and $\#\{i:r_i=L_1\}=C_1$. The empty list has volume one, as do the expanded switch counters. For $q\ge2$ Theorem~\ref{thm:greedy} applies with $s_L$, since $\sum_jL_j>0$ fixes the common shift left by the bit differences.
+
+Restriction to block-constant words maps the expanded function space onto the compressed one and sends $s$ to $s_L$. It preserves targets because $c_t=c_{t+1}=d_t$ inside each block. Thus restricting an expanded basis gives $G_L\le G_*$. The kernel has dimension $2(T-q)$. The two switch indicators at each internal boundary form a basis of this kernel, being independent members of the switch basis and zero on block-constant words. Lift a compressed basis to the block boundaries and adjoin these zero-target indicators. This gives $G_*\le G_L$.
+
+In a block step increment $u$ by $L_jy$ and use the remaining total length for the feasibility check. A dense index for $u$ could cost $\sum_jL_j$ entries. We bound the number of reachable values. Fix the layer, residual vector and last bit. Pad the current partial row with zeros to the end. Together with all completed rows this determines the \emph{aggregates} of the selected indicators from the counters, since the padding contributions depend only on the position and last bit.
+
+The selected indicators together with $1$ span a subspace of codimension one. Some singleton $w_a$ completes them to a basis because their span excludes $s_L$. Its aggregate has at most $n+1$ values. Given that aggregate, linearity determines the sum of weighted scores of the completed and padded rows. Subtracting the completed scores recovers $u$. Hence each layer has at most $2(n+1)G_L$ reachable states. Keys and counts have polynomial bit length in the compressed input. A balanced search tree per layer therefore suffices for deterministic preprocessing.
+\end{proof}
+
+After maximal contraction $q\le H+1$. In a feasible panel, each nonconstant row uses at least one switch, so there are at most $H$ such rows. Materializing a full uncompressed output takes additional time proportional to its size. The polynomial-space result below uses the original, explicit time scale.

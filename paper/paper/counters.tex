@@ -1,0 +1,103 @@
+\section{Counting with selected transition cells}\label{sec:grid}
+
+A usual subset recursion can assign whole switch patterns to rows. When every switch has its own coordinate, summing over residual subsets and their submasks can take $\Ostar(3^H)$ time. We avoid the submask loop by recording a partially constructed row. First we determine which transition cells need counters at all.
+
+\subsection{A minimum product of counter ranges}
+
+For a word $w\in\bs^T$ let $s(w)=\sum_t w_t$ and let
+$e_{tab}(w)=\one\{(w_t,w_{t+1})=(a,b)\}$. Define the spaces of functions on the full binary cube
+\[
+ \V=\operatorname{span}_{\Q}\bigl(\{1\}\cup\{w_t\}_{t=1}^T\cup
+                  \{w_tw_{t+1}\}_{t=1}^{T-1}\bigr),
+ \qquad U=\operatorname{span}_{\Q}\{1,s\}.
+\]
+Equivalently, $\V$ consists of sums of functions of adjacent pairs. The displayed multilinear monomials are independent, as can be seen by evaluating on the zero word, the singletons and the adjacent pairs. Thus $\dim\V=2T$ and $\dim(\V/U)=2T-2$. The summaries define a functional $D$ on $\V$ by
+\[
+ D(1)=n,\quad D(w_t)=c_t,\quad D(w_tw_{t+1})=d_t.
+\]
+If the margins are realizable, $D(f)$ is the sum of $f$ over the rows. The definition makes sense even before feasibility is known.
+
+Call a list $\mathcal B$ of nonnegative integer-valued functions in $\V$ sufficient here if its classes span $\V/U$. With the row scores fixed, enforcing their aggregate targets $D(f)$ enforces the full summaries. A counter decreasing from $D(f)$ to zero gives the rectangular volume
+\[
+ G(\mathcal B)=\prod_{f\in\mathcal B}(1+D(f)).
+\]
+We optimize this specific bound. The counters must be common to all rows, nonnegative on \emph{every} word and sufficient by linear span. This criterion does not measure how many states a sparse search actually visits.
+
+\begin{theorem}[Minimum counter box]\label{thm:greedy}
+Sort the $4(T-1)$ transition indicators by nondecreasing target $M_t(a,b)$, breaking ties arbitrarily. Start with $1,s$ and retain each indicator that increases the rank until it reaches $2T$. The retained indicators $\mathcal B_*$ minimize $G$ over all sufficient lists above. In particular
+\begin{equation}\label{eq:volume}
+ G_*=G(\mathcal B_*)\le G_{\rm sw}
+ =\prod_{t<T}(1+M_t(0,1))(1+M_t(1,0))\le 2^H .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+We first show that every nonnegative integer-valued $f\in\V$ is a nonnegative \emph{integer} combination of transition indicators. Its multilinear coefficients are integral by the evaluations just described. Assign each term to an edge containing its variables. This gives integer edge costs $q_t(a,b)$ on the layered binary path, possibly negative, whose sum along each word is $f(w)$.
+
+Set $p_T=0$ and compute $p_t(a)=\min_b(q_t(a,b)+p_{t+1}(b))$ for $t=T-1,\ldots,2$. As in shortest-path reweighting \cite{johnson}, put
+\[
+ \widehat q_1(a,b)=q_1(a,b)+p_2(b),\qquad
+ \widehat q_t(a,b)=q_t(a,b)+p_{t+1}(b)-p_t(a)\quad (t\ge2).
+\]
+The first cost is the minimum of $f$ over words starting with $ab$, hence nonnegative. The others are nonnegative by the recursion. These integer costs telescope to $f$ along each path, including when $T=2$.
+
+If $D(f)\le u$, every indicator used has target at most $u$, since its coefficient is at least one and all cell targets are nonnegative. Conversely each indicator is admissible. Thus at every threshold $u$ the two families span the same subspace of $\V/U$. The $j$th greedy target is the least threshold at which this rank reaches $j$ \cite{edmonds}. The ordered targets are therefore componentwise minimal among bases. Extra functions in a spanning list cannot reduce the product.
+
+Finally $e_{t01}-e_{t10}=w_{t+1}-w_t$. Together with $s$ these differences recover all singleton coordinates. Subtracting $e_{t10}$ from $w_t$ gives $w_tw_{t+1}$. Thus the switch indicators constitute a basis modulo $U$. The last inequality in \eqref{eq:volume} uses $1+j\le 2^j$ for nonnegative integers $j$.
+\end{proof}
+
+Exact rank selection takes polynomial bit time. The choice can matter exponentially. If $n\ge3$, $c_t=1$ and $d_t=0$ throughout, then $G_{\rm sw}=4^{T-1}$ and $G_*=2^{T-1}$. Only the $T-1$ cells $11$ have zero target, so at least $T-1$ of the $2T-2$ retained targets are positive. Taking $11$ and $01$ at each boundary attains the bound, since their sum gives $w_{t+1}$ and $s$ recovers $w_1$.
+
+\subsection{A binary decision at each cell}
+
+\begin{theorem}[Direct generation]\label{thm:row}
+Counting, emptiness testing and construction of an exact uniform sampler take $\Ostar(G_*)$ time and space. After preprocessing, a rank can be decoded in polynomial time, so each independent draw takes polynomial expected time. The same bounds apply with arbitrary individual bits pinned.
+\end{theorem}
+
+\begin{proof}
+Fix any order of the labelled rows. Write $b_f=D(f)$ for $f\in\mathcal B_*$. A state consists of a position in row-major order, the remaining vector $a\in\prod_f\{0,\ldots,b_f\}$, the number $u$ of ones used in the current row and its last bit, with a special start marker. Initially $a=b$ and $u=0$.
+
+When appending $y$ in position $t$, require that $y$ agree with any pin and that
+\[
+                 u+y\le r_i\le u+y+T-t .
+\]
+If $t>1$ and the previous bit is $v$, decrement the coordinate for $e_{t-1,v,y}$ if selected. Reject a negative residual. After the last bit, reset the row information. At the end accept exactly if $a=0$. These rules enforce the row scores, and sufficiency gives the other margins. Each matrix follows exactly one accepting path.
+
+Compute completion counts backwards by adding child counts, with terminal values zero or one. There are $O(nT^2G_*)$ states. Store two child addresses and the zero-branch count at each node. Addresses take $O(\log(2+nT^2G_*))$ bits and counts at most $nT+1$ bits. A rank in $[0,N)$ follows the zero branch if it is below that count. Otherwise subtract the count and follow the one branch. This partitions the rank interval exactly \cite{jvv} and takes $nT$ table steps.
+
+For $N=1$ take rank zero. Otherwise draw $\lceil\log_2 N\rceil$ fair bits and retry if the integer is at least $N$. This takes fewer than two trials in expectation. A fixed bound on fair bits would allow only dyadic probabilities, excluding $1/3$ in Figure~\ref{fig:three}.
+\end{proof}
+
+\lead{Additional within-row restrictions}
+One can attach a deterministic automaton for the current row to the state. If the automaton has polynomially many states, the $\Ostar(G_*)$ guarantee still holds. For example one may record the number of $11$ transitions seen so far and test its prescribed value at the row end. A tally of reversals needs only the last two bits and a running total up to $n(T-2)$. Recording that tally across rows yields the full histogram with polynomial overhead.
+
+\lead{Switch interpretation}
+For switch counters, target gains minus losses give the increments in column totals. The sum of row scores fixes the common shift, so the row recursion can omit the initial column total.
+
+\input{paper/blocks}
+
+\subsection{Streaming the box in polynomial space}
+
+\begin{proposition}\label{prop:stream}
+Counting and decoding a given rank take deterministic $\Ostar(G_*)$ time and polynomial space. On a nonempty fiber, one exact uniform draw takes expected $\Ostar(G_*)$ time and polynomial space.
+\end{proposition}
+
+\begin{proof}
+For row $i$ let $\W_i$ be its words of weight $r_i$ consistent with any pins. Put
+\[
+ P(x)=\prod_i\left(\sum_{w\in\W_i}\prod_{f\in\mathcal B_*}x_f^{f(w)}\right),
+ \qquad K=\sum_f b_f .
+\]
+Then $N=[x^b]P(x)$. A finite-difference form of multivariate coefficient extraction \cite{schauz}, related to inclusion--exclusion for partitions \cite{bhk}, gives
+\begin{equation}\label{eq:diff}
+ N=\frac{1}{\prod_f b_f!}
+ \sum_{0\le a\le b}(-1)^{K-|a|}
+ \left(\prod_f\binom{b_f}{a_f}\right)[z^K]P(za),
+ \qquad |a|=\sum_f a_f .
+\end{equation}
+Indeed, the alternating sum in one coordinate annihilates powers below $b_f$ and sends the power $b_f$ to $b_f!$. Among monomials of total degree $K$ only $x^b$ survives. This also covers $b_f=0$.
+
+At each grid point evaluate each row factor by a two-state path recursion, tracking row weight and degree through $K$. A selected transition contributes $za_f$, all others one. Multiply the factors modulo $z^{K+1}$ and discard the point after adding its contribution. Disjointness of the selected cells at each boundary gives $K\le n(T-1)$. Each $[z^K]P(za)$ is at most $2^{nT}n^K$. The binomial weights sum to $2^K$, so even partial sums in the numerator have absolute value at most $2^{nT+K}n^K$. All intermediate integers have polynomial bit length.
+
+Recomputing counts with successive prefix pins decodes any given rank with polynomial overhead. For a fresh draw, generate a rank as in Theorem~\ref{thm:row} and repeat the decoding.
+\end{proof}

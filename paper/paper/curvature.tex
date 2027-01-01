@@ -1,0 +1,25 @@
+\section{An application to degree and curvature constraints}\label{app:curvature}
+
+For graph sampling with fixed degree and curvature frequencies \cite{roost}, Coons and Zucal \cite[Section 2.3]{cz} study the matrix $B_\Delta$. They construct a primitive move of quadratic degree and ask after Corollary 3.6 whether the maximum grows exponentially.
+
+For $1\le i\le j\le\Delta$, column $(i,j)$ is $(\mathbf e_i+\mathbf e_j,\mathbf e_{i+j})$. In a simple graph, let $J_{ij}$ count edges joining degrees $i,j$. The first part of $B_\Delta J$ counts incidences at degree $i$, twice for an edge within that class. Its total at $i$ is $i$ times the number of degree-$i$ vertices. The second part counts sums $i+j$, equivalently the unweighted Forman--Ricci curvatures $4-i-j$ \cite{cz}. Fix isolated vertices separately.
+
+A primitive move is a nonzero integer kernel vector with no nontrivial sign-compatible decomposition. Write $g_\Delta$ for the largest primitive degree and $\nu_\Delta$ for the Markov degree of $B_\Delta$.
+
+\begin{corollary}\label{cor:graph}
+For $m\ge1$ and $\Delta\ge88m+11$,
+\[
+                  g_\Delta\ge\nu_\Delta\ge 14\cdot 2^m-12 .
+\]
+In particular $g_\Delta=2^{\Theta(\Delta)}$ and $\nu_\Delta=2^{\Theta(\Delta)}$. The maximum degree in the unique minimal Markov basis of the Lawrence lifting $\Lambda(B_\Delta)$ has the same exponential order. For $\Delta\ge176m+22$, the lower bound on the number of edges replaced in a single step also holds for connecting some families of labelled simple graphs of maximum degree at most $\Delta$, with prescribed vertex degrees and curvature frequencies.
+\end{corollary}
+
+\begin{proof}
+Put $h=24m+4$ and send \eqref{eq:code} to $(u,v)=(b+1,2h+a)$, so $u\le h$ and $2h\le v\le88m+11$. Incidences encode the offset margins, and $u+v$ encodes the third projection. A competitor cannot use indices of zero incidence or pair two low indices, since all sums exceed $2h$. Total low incidence equals the number of edges. Each edge therefore has exactly one low index. Decoding recovers the original projections. Lemma~\ref{lem:encode} leaves just two tables with disjoint supports. Every Markov basis must contain their difference up to sign. It is primitive because a proper sign-compatible submove would give an intermediate table.
+
+The primitive moves connect every fiber by conformal decomposition. The bound in the proof of Theorem~\ref{thm:degree} applies with $C=\sqrt5$, $\rho\le3\Delta-1$ and $p=\Delta(\Delta+1)/2$. Hence $g_\Delta\le p(\rho+1)C^\rho/2=2^{O(\Delta)}$. Taking $m=\lfloor(\Delta-11)/88\rfloor$ gives the matching exponential order. The Lawrence lifting assertion follows from \cite[Theorem 2.15 and equation (4)]{cz}, since $v\mapsto(v,-v)$ doubles the degree.
+
+Double all indices. Realize each occurrence as an edge on two fresh vertices, attaching $d-1$ new leaves at each endpoint of assigned degree $d$. The two simple forests have the same numbers of vertices in each degree class, hence admit the same labelled degree sequence. Their leaf counts $J_{1d}$ agree. In any competitor, 1 is the only odd index and sum 2 is absent, so odd sums force each $J_{1d}$. Removing the leaf entries and halving the remaining indices recovers the two-point fiber. Any path between the forests must change the projected table. Since vertex degrees stay fixed, that step must delete at least $14\cdot 2^m-12$ edges.
+\end{proof}
+
+Each joint degree table may have many labelled graph realizations. The example allows disconnected graphs. The exact maximum primitive degree remains open.

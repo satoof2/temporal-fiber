@@ -1,0 +1,126 @@
+\section{Conditional tests for the Portal Project}\label{sec:data}
+
+\subsection{From trap records to panels}
+
+We used the Portal Project's rodent records from the Chihuahuan Desert \cite{portal}, snapshot \texttt{8d6da3e}. The data describe detections in traps, including some incidental captures. We selected identified target rodents using the species dictionary (\texttt{rodent} and \texttt{censustarget} equal to one, \texttt{unidentified} equal to zero). In particular \texttt{NA} denotes \emph{Neotoma albigula}. We read it as a species code.
+
+The record starts in July 1977. The last three survey periods of 2025 have no plots passing our quality filter in this snapshot. For each census year from 1978 through 2024 we took the positive survey periods listed by census date in \texttt{moon\_dates.csv}. Within that year we used the intersection of plots sampled in every period with quality flag one and effort 49. Each bit records at least one detection on those plots. We dropped all-zero rows for storage. We excluded 2001, 2018 and 2022 because that intersection was empty, and 2020 because there were only two censuses. The resulting 43 annual panels contain 5--13 censuses, 6--17 detected species and 9--24 retained plots per year. The retained plots can change from one year to the next.
+
+The calculations are exploratory. The sampling unit is a year-specific panel, pooled across its retained plots and their treatments. A non-detection may reflect trapping or abundance as well as absence. Time in the main analysis is census order. We examine the effects of irregular gaps, plot coverage and annual boundaries below.
+
+\input{paper/connectivity}
+
+\subsection{How much rejection would be required?}
+
+Two simpler distributions give benchmarks. If $N_{\rm mar}$ counts matrices with $r,c$ alone, an independent fixed-margin proposal passes with probability $N/N_{\rm mar}$. For the second proposal, first remove constant rows. Draw a uniform first column, then independently choose the required gains and retained ones uniformly within their current groups. This generates all
+\[
+ N_{\rm path}=\binom n{c_1}\prod_{t<T}\binom{c_t}{d_t}
+                                     \binom{n-c_t}{c_{t+1}-d_t}
+\]
+labelled panels with those transition tables with equal probability. To give this proposal a better chance, accept the \emph{multiset} of remaining row scores, then assign compatible labels uniformly. There are $J=n!/\prod_j n_j!$ score assignments of equal size $N$, so acceptance is $JN/N_{\rm path}$. Uniform relabelling gives the required conditional law by symmetry.
+
+Across the 43 years, the median expected numbers of proposals per accepted panel were $8{,}582$ for margins first and $615.54$ for transitions first. Even choosing the better method separately for each year gives median $588$. The costs differ greatly by panel. In 1989 the fiber had just three elements among $255{,}261{,}636$ fixed-margin matrices, yet the second proposal needed only 400 trials on average. In 2017 the two expected costs were $7.08$ million and $9.62$ million. These values come from exact count ratios rounded for display. They measure proposals per acceptance.
+
+The distinction can be exponential even for three rows. Take $T=3m$, row totals $m$, column totals one and all $d_t=0$. Concatenating independently chosen $ABC$ and $ACB$ blocks gives at least $2^m$ outcomes, while at most $3\cdot2^{T-1}$ words avoid equal neighbors. There are at least $3^T/\binom{T+2}{2}$ fixed-margin words since the balanced multinomial coefficient is largest. Thus the margin-first acceptance probability is $O(T^2(2/3)^T)$ even though the column recursion is polynomial for three rows.
+
+\subsection{Computational behavior}
+
+\tabblock{%
+\begin{tabular}{rrrrrrr}
+\toprule
+Year & $n$ & $T$ & $H$ & $N$ & States & Live arcs\\
+\midrule
+1989 &16&12&11&3&15&6\\
+1990 &15&13&24&204\,198&1\,654&1\,812\\
+2000 &10&11&18&282&220&123\\
+2014 &16&12&42&5\,235\,070\,104&9\,156&27\,028\\
+2016 &16&12&32&5\,539\,389\,804&21\,967&32\,039\\
+2017 &16&13&52&310\,136\,377\,698\,012&136\,229&398\,485\\
+2021 &6&5&3&1&4&4\\
+\bottomrule
+\end{tabular}
+}{\label{tab:years}Selected annual panels. Here $n$ counts detected species before constant rows are removed. States include nonterminal states with zero completions, whereas live arcs count only transitions on successful paths.}
+
+
+Table~\ref{tab:years} illustrates why neither the number of changes nor the number of outcomes alone predicts running time. The median $N$ was 1,884. Seven years had fewer than ten outcomes, including two singletons. The reversal statistic was constant in four years.
+
+The greedy counter volume was smaller than the switch volume on 42 panels and equal on one. The median ratio $G_{\rm sw}/G_*$ was $5.83$. For a resource-limited comparison we built each sparse row table when its volume was at most 120,000. This covered 36 panels with greedy selection and 28 with switches. Every count agreed with the column table. Of the 28 paired comparisons, the greedy basis visited fewer states in 19. Its guaranteed volume advantage does not imply a pointwise runtime advantage. For example, in 1983 it visited 4,345 states against 2,809 for the switch basis. In 2017 even the smaller volume was $3{,}224{,}862{,}720$, and we used only the column recursion.
+
+Contraction removed at least one column in 29 of the 43 panels. On all 43 the two greedy volumes agreed, as predicted in Section~\ref{sec:blocks}. Across the 36 paired full and contracted greedy tables, the total state count fell from 3,270,948 to 3,158,603. The short runs in these data allow modest savings. The compressed guarantee also covers extremely long runs. For example, lengths $(2^{200},2,3)$ with row scores $(2^{200}+3,2)$, unit column totals and zero boundary overlaps have one solution, found in six nonterminal states.
+
+\tabblock{%
+\begin{tabular}{rrrrr}
+\toprule
+Year & Build (s) & 9,999 draws (s) & Exact law (s) & Joins\\
+\midrule
+2000 & 0.0027 & 0.644 & 0.0035 & 162\\
+2014 & 0.150 & 1.875 & 0.755 & 121\,276\\
+2016 & 0.220 & 2.006 & 0.957 & 95\,090\\
+2017 & 2.633 & 4.316 & 11.630 & 2\,597\,776\\
+\bottomrule
+\end{tabular}
+}{\label{tab:time}Column recursion. Entries are medians of five wall-clock runs on an Apple M4 with 16 GB memory, CPython 3.15.2. Draw times include construction of cumulative choices on first use and output of the matrices, excluding calculation of test statistics. The exact-law column is additional time after counting. Each join pairs an outgoing live arc with a distinct incoming switch-count vector after merging messages.}
+
+We choose the direction with the smaller product of successive partial products in $N_{\rm path}$, a heuristic for early branching. Ties favor the original order. The opposite direction reproduced every annual reversal distribution, including those with both endpoints fixed. The supplement reports the search sizes. On the largest fiber, 9,999 samples took about 4.3 seconds after counting (Table~\ref{tab:time}).
+
+For a check by enumeration, the 2000 frequencies of $R=2,\ldots,8$ are
+\[
+                   (6,30,76,80,58,30,2).
+\]
+The observed $R=6$ gives $90/282=0.31915$ to five decimal places. All 282 matrices were also recovered by decoding the consecutive ranks of Theorem~\ref{thm:row}.
+
+\input{paper/calibration}
+
+\subsection{Pooled tests and annual boundary assumptions}
+
+For year $y$, let $R_y$ count reversals inside that year. We also use the total number of checkerboard units \cite{stone}
+\begin{equation}
+ C_y=\sum_{i<j}(r_{yi}-o_{yij})(r_{yj}-o_{yij}),\qquad
+ o_{yij}=\sum_t X_{yit}X_{yjt}.
+\end{equation}
+The summand counts unordered pairs of occasions on which two species are detected in opposite, exclusive patterns. We use the raw sum across pairs and years, so years with more opportunities can contribute more. Restoring undetected species as all-zero rows leaves both statistics unchanged. We use upper tails for both. The checkerboard statistic needs the identities of pairs across the panel, information absent from the grouped states. We evaluate it on sampled labelled panels.
+
+The baseline joint null multiplies \eqref{eq:exp} over years, with separate nuisance parameters in every year. We condition on each year's summaries. This yields a product of uniform annual laws. A second model permits a nonnegative multiplicative factor depending jointly on the first and last columns of all years, positive at the observed endpoints. Conditioning on those columns makes the factor constant and again gives a product of conditional laws. This allows interactions across years through the specified endpoints. Dependence involving unconditioned interiors of different years is outside this model.
+
+For the reversal count we also consider a third model that conditions on persistence within rows, described below. For $R_{\rm total}=\sum_y R_y$ we multiply the annual count polynomials, then divide the upper-tail sum by their product evaluated at one. For $C_{\rm total}=\sum_y C_y$ we generate 9,999 independent replicates of the joint panel under the first two models. We also compute simulated ranks for $R_{\rm total}$ on those same draws.
+
+\tabblock{%
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Statistic and conditioning & Observed & Range & Mean & SD & Upper tail\\
+\midrule
+$R_{\rm total}$, annual $r,c,d$ & 301 & 153--395 & 265.33 & 6.83 & $1.395\cdot10^{-7}$\\
+$R_{\rm total}$, plus endpoints  & 301 & 200--352 & 271.55 & 5.93 & $5.634\cdot10^{-7}$\\
+$R_{\rm total}$, plus row $11$ counts & 301 & 251--326 & 287.40 & 4.07 & $0.0005479$\\
+\addlinespace
+$C_{\rm total}$, annual $r,c,d$ & 4\,375 & --- & 4\,279.76 & 31.25 & $0.0019$\\
+$C_{\rm total}$, plus endpoints  & 4\,375 & --- & 4\,312.10 & 21.83 & $0.0031$\\
+\bottomrule
+\end{tabular}
+}{\label{tab:tests}Pooled results with cumulative conditioning within each statistic. For reversals we report the minimum and maximum, moments and inclusive tail from the exact law. The checkerboard rows use simulation means, standard deviations with divisor $B$, and rank $p$-values \eqref{eq:p} from 18 and 30 simulated values at least as large as observed.}
+
+\figblock{\input{paper/tails}}{\label{fig:tail}Exact upper tails at integer reversal totals, joined for readability. Neither simulation produced any value at least 301. With $B=9{,}999$, both rank tests report $10^{-4}$.}
+
+For the checkerboard exceedance proportions, approximate Monte Carlo standard errors $\sqrt{\hat p(1-\hat p)/B}$ are $0.00042$ and $0.00055$, respectively, using $\hat p$ equal to the simulated fraction. Figure~\ref{fig:tail} shows why \eqref{eq:join} is useful for the more extreme reversal tails.
+
+\lead{An effect scale for reversals}
+Write $K=R_{\rm total}$ and let $g_k$ count panel sequences with $K=k$. Under a tilt by $q^K$ with $q>0$, the probability of total $k$ is $g_kq^k/\sum_jg_jq^j$. Two particular sequences with totals $k+1$ and $k$ have probability ratio $q$. This multiplier compares whole configurations.
+
+With $\theta=\log q$, differentiating the finite sum and using an independent copy $K'$ gives
+\[
+ \frac{d}{d\theta}\E_q f(K)=\operatorname{Cov}_q(f(K),K)
+ =\tfrac12\E_q[(f(K)-f(K'))(K-K')].
+\]
+For $f(K)=K$ the derivative is the variance. For the indicators of $K\ge301$ and $K\le301$ it is strictly positive and strictly negative, respectively. In all three models 301 lies strictly between the extremes in Table~\ref{tab:tests}. As $q$ goes from zero to infinity the law moves from concentration at the minimum to concentration at the maximum. The likelihood score in $\theta$ is $301-\E_q K$. It vanishes at a unique positive $q$. The upper and lower tails each equal $0.025$ at a unique $q$, giving the left and right endpoints, respectively.
+
+Retain $q$ when both inclusive tails at the observation are at least $0.025$. Under the true $q$, observations with upper tail at most $\alpha$ form either the empty set or an upper tail of mass at most $\alpha$. The same holds for the lower tail. The union bound gives at least 95\% conditional coverage for each model before rounding. Rational bisection with exact signs gives $\widehat q=2.145$ with interval $[1.590,2.903]$ at baseline and $2.330$ with $[1.633,3.365]$ after fixing endpoints.
+
+\lead{Sensitivity to the sampling design}
+Restricting to the 18 years in which all 24 plots passed the effort filter, we observed 102 reversals. The exact upper tails were $0.0009535$ for annual summaries and $0.004334$ with endpoints fixed. Separately, retaining all years but scoring only triples with three consecutive new-moon indices left 372 of 404 possible census windows. Setting $z=1$ in \eqref{eq:local} at the excluded centers gives 278 observed reversals against means 243.09 and 248.62. The respective upper tails were $1.57\cdot10^{-7}$ and $3.26\cdot10^{-7}$.
+
+\input{paper/species}
+
+\lead{Decomposing the excess}
+After examining the total, we separated its two components using Section~\ref{sec:lag}. A single detection between two non-detections ($010$) occurred 145 times. A one-census gap ($101$) occurred 156 times. Their baseline means were 126.78 and 138.54, with exact upper tails $0.000317$ and $0.000780$. Under the additional species-specific conditioning the means were 138.69 and 148.71, with upper tails $0.0222$ and $0.00754$. Both patterns contribute to the excess. Summing the joint frequencies by total reproduced the univariate law for every year under all three specifications.
+
+These are diagnostics of explicit null models, with several exploratory comparisons and no multiplicity adjustment. The pooled records exhibit more immediate reversals than these models predict. Species-specific persistence, seasonality, changes in detection or habitat, and heterogeneity across plots can all affect this comparison. The tests do not identify a cause, establish competition or distinguish local extinction from failure to detect an animal.

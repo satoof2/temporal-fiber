@@ -1,0 +1,14 @@
+\lead{Allowing species-specific persistence}
+Consider a third null model. With the endpoints still fixed, give each row $i$ in each year its own interaction $\delta_i\sum_{t<T}X_{it}X_{i,t+1}$ in the log density. We therefore condition also on
+\[
+                 s_i^{11}=\sum_{t<T}X_{it}X_{i,t+1}.
+\]
+All four transition totals within that row are now fixed. For instance its total number of $10$ transitions is $r_i-X_{iT}-s_i^{11}$, and that of $01$ transitions is $r_i-X_{i1}-s_i^{11}$. The numbers of transitions at each time boundary remain fixed across rows. This permits variation in persistence by both species and time through additive effects on the log scale.
+
+For these short panels we compute the exact law by splitting the product of row factors from Section~\ref{sec:grid} into two parts. Enumerate words satisfying each row's restrictions. For each part keep a polynomial $P_j(a,z)$ summing $z^R$ over its partial panels with transition-cell vector $a$, discarding vectors above the full target $M=(M_t)_t$. The complete count polynomial is
+\[
+                        \sum_{a\le M} P_1(a,z)P_2(M-a,z).
+\]
+Each labelled outcome contributes once because the split is a fixed partition of row labels. The implementation enumerates up to $2^T$ words and targets short series.
+
+Across the 43 years, 10 fibers were singletons and 15 had constant $R_y$. The pooled conditional mean increased to 287.40 with standard deviation 4.07. The observed 301 had upper tail $0.0005479$. The estimate of the multiplier per extra reversal was $2.384$ with interval $[1.386,4.209]$. The conditional range narrowed from 200--352 to 251--326. The shift in the mean compares reference distributions and has no causal interpretation.

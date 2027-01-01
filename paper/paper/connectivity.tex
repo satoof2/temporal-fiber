@@ -1,0 +1,11 @@
+\subsection{Can local moves reach the whole fiber?}\label{sec:connected}
+
+The annual panel for 2015 has only two feasible outcomes. Removing its twelve all-one rows leaves four distinct scores, $(10,2,7,6)$. We checked both outcomes by filtering all 17,164 matrices with the given row and column totals. Figure~\ref{fig:pair} shows that every remaining row must change at once. The two reduced row-pattern tables have disjoint supports, so this also certifies $\mu_{11}\ge4$.
+
+\figblock{\input{paper/pair}}{\label{fig:pair}The entire 2015 fiber after removal of constant rows. Dark cells are detections, outlined cells differ between panels. Each row has its original species code. No change involving at most three rows is possible.}
+
+We examined all annual fibers with $2\le N\le50{,}000$ to keep exhaustive enumeration manageable. In a switch graph, two labelled matrices are neighbors if they differ by one feasible checkerboard switch on two rows and two columns. In a second graph, a move may rewrite any two rows while preserving all the summaries. We grouped matrices by their rows outside each chosen pair. Each group is a clique for arbitrary two-row moves, and pairs at Hamming distance four within it give exactly the switches. Repeating the grouping with larger subsets gives the least number of rows sufficient for connectivity.
+
+Among 29 such baseline fibers, 21 had disconnected switch graphs. Five remained disconnected even with arbitrary two-row moves. Four required three rows and the 2015 example required four. With endpoints fixed, among 35 eligible fibers the corresponding numbers of disconnected graphs were 16 and nine, with seven requiring three rows and two requiring four. These fractions describe a size-selected subset of years.
+
+In 1985 the baseline fiber had 1,071 matrices and 23 switch components. The component of the observation contained 30 matrices. Within that component the upper tail for $R$ was $12/30$, compared with $99/1{,}071$ in the full fiber. Even perfect equilibration within the component would answer a different conditional question.

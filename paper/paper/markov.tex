@@ -1,0 +1,135 @@
+\section{Exponential Markov degree}\label{sec:markov}
+
+\subsection{The linear statistic on word counts}
+
+Let $z_w$ count rows equal to $w\in\bs^T$ and put $n_j=\#\{i:r_i=j\}$. The matrix $A_T$ has one column per word. That column records the score indicators $\one\{s(w)=j\}$ for $0\le j\le T$, the individual bits and the adjacent products. Thus $A_T z=( (n_j)_j,c,d)$. A nonnegative integral solution lifts to exactly
+\begin{equation}\label{eq:lift}
+               \frac{\prod_{j=0}^T n_j!}{\prod_w z_w!}
+\end{equation}
+labelled matrices with the specified row totals. In particular uniform sampling of count tables would generally give the wrong distribution.
+
+This representation connects the problem directly to factorially weighted integer fibers. Add a redundant row of ones to $A_T$ and use unit activities. For fixed $T$, Theorem A of Tukimiya \cite{tukimiya} would give a draw of the \emph{compressed} word counts in expected bit time quasi-linear in the binary length of their input margins. Conditional on these counts one can permute the multiset of words uniformly within each score class. This comparison requires fixed $T$. Our algorithms allow $T$ to vary and their proofs are independent of that result.
+
+A move is an integer vector $v$ in the kernel of $A_T$. Its degree is $\sum_w v_w^+=\sum_w v_w^-$. A Markov basis connects every nonnegative integer fiber by signed moves through feasible intermediate tables \cite{ds}. Write $\mu_T$ for the smallest possible maximum degree, taking zero for the empty basis. Define $\mu_T^{\rm int}$ analogously when the available words are the nonempty intervals $0^a1^\ell0^b$ with $a+b+\ell=T$.
+
+\lead{Moves on labelled panels}
+For $T\ge2$, the smallest $k$ that suffices to connect all labelled panels with their summaries fixed, allowing any feasible change of at most $k$ rows per step, is exactly $\max(2,\mu_T)$. Indeed any such sequence projects to moves of degree at most $k$. Every word-count fiber admits a common ordering of row scores, so connectivity for labelled panels makes the finite set of all degree-at-most-$k$ moves a Markov basis after projection. Conversely, to lift a basis path, choose the required occurrences of each word being removed, then assign the replacement words within the same score classes. Finish by transposing pairs of equal-score rows to restore the desired labels. One row alone cannot change when column sums are fixed, and swapping the two distinct singleton words in a two-row panel shows the need for two.
+
+\begin{theorem}\label{thm:degree}
+For $m\ge1$ and $T\ge64m+7$,
+\[
+           \mu_T\ \ge\ \mu_T^{\rm int}\ \ge\ 14\cdot 2^m-12 .
+\]
+In fact there is a two-point fiber of word counts with disjoint supports, all its words covering a common column. Consequently $\mu_T^{\rm int}=2^{\Theta(T)}$.
+\end{theorem}
+
+For instance, $m=1$ gives degree at least 16 for $T=71$. The bound concerns the number of rows a move replaces as a function of $T$. The constructed panels have exponentially many rows. The bound gives no mixing-time estimate.
+
+\subsection{Reduction to three projections}
+
+The number of runs of ones summed over the panel is $\sum_t c_t-\sum_t d_t$. Every nonzero row contributes at least one. Therefore a fiber containing only positive row scores and admitting an interval realization consists entirely of interval words. This also proves $\mu_T\ge\mu_T^{\rm int}$, since a full basis restricted to moves on these words connects every interval fiber.
+
+Index the interval table by its two offsets $(a,b)$, the counts of leading and trailing zeros. In the interval model \eqref{eq:model} on word counts is equivalent to fixing the histograms of $a$, $b$ and $a+b$. The first is given by $c_1$ at zero and $c_{a+1}-d_a$ at $a>0$. The second is given by $c_T$ at zero and $c_{T-b}-d_{T-b}$ at $b>0$. The third is the reversed score histogram. Conversely starts and ends recover all column sizes and flows. The model is therefore a triangular contingency table with three directions of line sums \cite{brunetti,xray}.
+
+We construct first a three-way table with a unique direction of variation. We then encode it in the three projections using only $O(m)$ columns. Universality results for three-way tables \cite{dlo} motivate the first step. The second is related to the projection in Li, Liu and Yao \cite[Proposition 5.4]{xray}. Keeping the range linear is important for the exponential bound.
+
+\subsection{A chain of rectangle relations}\label{sec:rectangle}
+
+Use a grid of unit cells with indices $0\le i<3$, $0\le j<2m$. All rectangle ranges below are half open. For $h=0,\ldots,m-1$ put $t=2h$. In order, take the following six rectangles for each $h$, followed by a final singleton $X_m=\{(1,2m-1)\}$.
+\begin{equation}\label{eq:rectangles}
+\begin{array}{ll}
+ X_h=[0,3)\times[\max(0,t-1),t+1), &D_h=\{(1,t)\},\\
+ Y_h=[0,2)\times[t,t+2),          &E_h=\{(0,t+1)\},\\
+ Z_h=[1,3)\times[t,t+2),          &F_h=\{(2,t+1)\}.
+\end{array}
+\end{equation}
+More precisely their layer indices $k=6h,\ldots,6h+5$ refer to $X_h,D_h,Y_h,Z_h,E_h,F_h$ in that order, and $k=6m$ refers to $X_m$.
+
+\figblock{
+\begin{tikzpicture}[x=.89cm,y=.69cm]
+\foreach \i/\name/\x in {0/{$X_h$}/0,1/{$Y_h$}/5,2/{$Z_h$}/10}{
+ \begin{scope}[shift={(\x,0)}]
+  \ifcase\i \fill[mist] (0,0) rectangle (2,3);
+  \or \fill[mist] (1,1) rectangle (3,3);
+  \or \fill[mist] (1,0) rectangle (3,2);\fi
+  \foreach \p in {0,1,2,3}{\draw[black!40] (\p,0) -- (\p,3) (0,\p) -- (3,\p);}
+  \ifcase\i \draw[sea,very thick] (0,0) rectangle (2,3);
+  \or \draw[sea,very thick] (1,1) rectangle (3,3);
+  \or \draw[sea,very thick] (1,0) rectangle (3,2);\fi
+  \foreach \xv/\yv/\txt in {.5/1.5/{C_{h-1}},1.5/2.5/{A_h},1.5/.5/{B_h},2.5/1.5/{C_h}}{
+     \node[font=\small] at (\xv,\yv){$\txt$};}
+  \foreach \xv/\yv/\txt in {1.5/1.5/{D_h},2.5/2.5/{E_h},2.5/.5/{F_h}}{
+     \node[font=\scriptsize,text=brick] at (\xv,\yv){$\txt$};}
+  \node at (1.5,3.46) {\name};
+  \foreach \v/\l in {.5/{t-1},1.5/t,2.5/{t+1}}{\node[below,font=\scriptsize] at (\v,0){$\l$};}
+ \end{scope}
+}
+\end{tikzpicture}
+}{\label{fig:rect}Three rectangles in an interior stage. The singleton rectangles $D_h,E_h,F_h$ absorb the remaining equations. The middle cell $C_h$ also belongs to $X_{h+1}$.}
+
+\begin{lemma}\label{lem:rect}
+The rectangle indicators have a one-dimensional space of relations. A primitive relation $\lambda$ assigns coefficients
+\[
+ (2^h,2^h,-2^h,-2^h,q_h,q_h),\qquad
+ q_h=\begin{cases}-2^h& h<m-1,\\ 2^h& h=m-1,\end{cases}
+ \qquad \lambda_{6m}=2^m .
+\]
+\end{lemma}
+\begin{proof}
+Denote coefficients of $X_h,Y_h,Z_h$ by $x_h,y_h,z_h$. At the cells $A_h=(0,2h)$ and $B_h=(2,2h)$, vanishing gives $y_h=z_h=-x_h$. At $C_h=(1,2h+1)$ we obtain $x_{h+1}=-y_h-z_h=2x_h$, including at the final singleton. The other cells each have a unique singleton available to cancel their sum. At $D_h$ this gives $x_h$. At $E_h,F_h$ the next $X$ contributes $2x_h$ except at the last stage, giving the stated signs. Normalize by $x_0=1$.
+\end{proof}
+
+For each rectangle $[u,v)\times[l,r)$ take its signed corner matrix
+\[
+             Q_k=(\mathbf e_u-\mathbf e_v)(\mathbf e_l-\mathbf e_r)^\top
+\]
+on $0\le i\le3$, $0\le j\le2m$, with $\mathbf e$ a unit vector. Its double prefix sums equal the rectangle indicator, and differencing recovers the corners. Thus Lemma~\ref{lem:rect} gives exactly the relations among the $Q_k$.
+
+\begin{lemma}\label{lem:3way}
+The three-way array $V_{ijk}=\lambda_k Q_k(i,j)$ has positive and negative parts that are the only nonnegative integer tables with their common two-way margins. Each part has mass $14\cdot 2^m-12$.
+\end{lemma}
+\begin{proof}
+The corner matrices have zero row and column sums, and $\sum_k\lambda_k Q_k=0$. So the two parts share all three pair margins. In layer $k$, the margins involving $k$ force support on the four corners. Differences with zero layer margins are scalar multiples of $Q_k$. The remaining margin imposes the relation of Lemma~\ref{lem:rect}. Every table lies on $V^-+\theta V$. Nonnegativity gives $0\le\theta\le1$, and a unit entry in layer zero forces $\theta$ integral. The mass of either part is
+$2\sum_k|\lambda_k|=2(6(2^m-1)+2^m)$.
+\end{proof}
+
+\subsection{Encoding the layers without a quadratic increase in length}
+
+Map each triple to an offset pair by
+\begin{equation}\label{eq:code}
+                a=20j+i,\qquad b=4k+3-i .
+\end{equation}
+Both are nonnegative. Since $a\le40m+3$ and $b\le24m+3$, every word covers column $40m+4$ when $T\ge64m+7$. The projections on $a,b$ encode $(i,j),(i,k)$, respectively. The sum $a+b=4(5j+k)+3$ encodes a projection of $(j,k)$ in which collisions might occur. The next argument rules them out even in competing realizations.
+
+\begin{lemma}\label{lem:encode}
+The images of the two arrays in Lemma~\ref{lem:3way} are the only integer tables on the nonnegative offset grid with nonnegative counts and those three projections.
+\end{lemma}
+\begin{proof}
+Write $D=3j-k$ and $S=5j+k$. At a corner, $j$ is one of the two endpoints of the second range in \eqref{eq:rectangles}. Substitution gives the following values, with the interior $X_h$ column applying when $0<h<m$.
+\begin{equation}\label{eq:band}
+\begin{array}{c|cccccccc}
+ \text{Layer} & X_0 & X_h & D_h & Y_h & Z_h & E_h & F_h & X_m\\
+ \hline
+ D & 0,3 & -3,3 & -1,2 & -2,4 & -3,3 & -1,2 & -2,1 & -3,0
+\end{array}
+\end{equation}
+Thus $-3\le D\le4$ on the original support. At fixed $S$, changing $(j,k)$ changes $D=8j-S$ by a nonzero multiple of eight. Hence $|2D-1|\le7$ for the original pair and $|2D-1|\ge9$ for every alternative.
+
+In any competitor the $a$ and $b$ margins decode $(i,j)$ and $(i',k)$. Since $a+b\equiv3\bmod 4$ and $i,i'\in\{0,1,2,3\}$, we have $i=i'$ and recover $S=(a+b-3)/4$. The three projections fix the individual distributions of $j,k,S$. By
+\[
+                   5D^2=120j^2+8k^2-3S^2
+\]
+they fix the sums of $D$ and $D^2$, hence also of $(2D-1)^2$. Every occurrence already attains its unique minimum over pairs for that $S$. No pair can change, so we recover the entire $(j,k)$ margin. The map is injective and Lemma~\ref{lem:3way} applies.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:degree}]
+By Lemma~\ref{lem:encode}, the fiber of interval-word frequencies has exactly two points. Their supports are disjoint by injectivity. Any connecting set must contain their difference up to sign, of degree their common mass. The run-count argument gives the same obstruction in the full model.
+
+For the upper bound, consider any integer matrix of rank $\rho$ with $p$ columns of Euclidean norm at most $C\ge1$. A support-minimal nonzero kernel direction, scaled to a primitive integer vector, has at most $\rho+1$ nonzero entries, each bounded in absolute value by $C^\rho$. This follows from the cofactor formula on a minimal dependence and Hadamard's inequality.
+
+Intersect the real kernel with a closed orthant. Its extreme rays are support-minimal, since otherwise a small perturbation in both directions on the support contradicts extremality. By conic Carathéodory each vector in this cone is a nonnegative combination of at most $p$ primitive ray generators. An indecomposable nonzero integer vector in the cone is either a generator or has all coefficients below one, since otherwise one could subtract a generator. Its $\ell_1$ norm is at most $p(\rho+1)C^\rho$. Such vectors over all orthants connect every fiber by decomposing differences without sign cancellations.
+
+For the interval model, the three-projection matrix has $p=T(T+1)/2$, $\rho\le3T$ and $C=\sqrt3$. Degree equals half the $\ell_1$ norm, giving $2^{O(T)}$. Taking $m=\lfloor(T-7)/64\rfloor$ for large $T$ completes the proof.
+\end{proof}
+
+There may be many labelled matrices above each count table. In this example every passage from one class to the other must nevertheless replace the word of every row. The obstruction persists even if labels can be permuted freely within score classes.

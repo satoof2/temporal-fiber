@@ -1,0 +1,86 @@
+\section{Following groups of rows through time}\label{sec:columns}
+
+The grid method is attractive for few changes. For short panels with many changes, the following recursion often visits fewer states. It works in the original time order or its reversal. Arbitrary sorting of columns would break adjacency.
+
+\subsection{Completion counts and sampling}
+
+Use the contraction in Section~\ref{sec:blocks} with block lengths $L_1,\ldots,L_q$. Index $D_j$ by the block immediately after the boundary, with $D_1=0$. Write $C_j$ for its column total. The lengths must be charged to the row totals.
+
+Immediately before a block let $h_{ab}$ be the number of rows needing $a$ more ones and having previous bit $b$. Begin with the observed row totals and fictitious previous bits zero. For block $j$, let $k_{ab}$ count the rows of group $(a,b)$ that will be one throughout the block. The conditions are
+\begin{equation}\label{eq:allocation}
+ 0\le k_{ab}\le h_{ab},\qquad
+ \sum_a k_{a1}=D_j,\qquad \sum_a k_{a0}=C_j-D_j .
+\end{equation}
+Each group sends $k_{ab}$ rows to $(a-L_j,1)$ and $h_{ab}-k_{ab}$ to $(a,0)$, adding contributions to like destinations. Write $g_j(h,k)$ for the result. Disallow any occupied destination whose residual is outside $[0,\sum_{\ell>j}L_\ell]$.
+
+\begin{proposition}[Grouped recursion]\label{prop:column}
+The number of labelled suffix completions is
+\begin{equation}\label{eq:hist}
+ F_j(h)=\sum_k \underbrace{\left(\prod_{a,b}\binom{h_{ab}}{k_{ab}}\right)}_{W(h,k)}
+                   F_{j+1}(g_j(h,k)),
+\end{equation}
+with terminal value one if all residuals vanish and zero otherwise. Select $k$ with probability proportional to the summand and independently choose uniform subsets of the indicated sizes in the actual groups. The resulting labelled matrix is uniform.
+\end{proposition}
+
+\begin{proof}
+Fix any labelled prefix in the state. Any two choices of labels realizing the same $k$ are related by permutations within the groups. Applying these permutations to future bits is a bijection of suffixes, since all relevant information from a row's past is its remaining total and last bit. This proves \eqref{eq:hist}. A particular labelled extension has probability $F_{j+1}/F_j$ because the $W(h,k)$ choices cancel the multiplicity. These ratios telescope to $1/N$.
+\end{proof}
+
+For example, in Figure~\ref{fig:three} the first column may fall on the row of total four or the row of total three. The completion counts are two and one. Sampling uniformly among feasible choices at that step would bias the distribution.
+
+\lead{Cost and implementation}
+With $A=\max_i r_i$ and $p=2(A+1)$ there are at most $\binom{n+p-1}{p-1}$ histograms per layer and $(n+1)^p$ allocations per histogram. The bit complexity is polynomial for bounded $A$. Complementing the matrix sends $r_i$ to $T-r_i$, $c_t$ to $n-c_t$ and $d_t$ to $M_t(0,0)$, giving the analogous result for bounded numbers of absences. For fixed $n$, describing a state with the $n$ individual residuals and bits already gives polynomial complexity in $T$.
+
+We enumerate splits separately for $b=0$ and $b=1$ and cache each side by the sorted residual multiset on that side. Blocks requiring impossible residuals are discarded before the two lists are combined. Recording the cumulative integer masses of the live allocations permits binary search when drawing. The implementation builds these lists on first use. The alternative of recording every list during preprocessing gives polynomial expected time per sample even when the number of choices is large.
+
+\lead{Fixed endpoints}
+Before removing constant rows, check that each prescribed endpoint column has the required total and agrees with those rows. If both endpoints belong to one block they must agree. A conflict gives zero completions. For a prescribed first column $p$ on the remaining rows, initialize the previous bits to $p$ and set $D_1=C_1$. Since $\sum_i p_i=C_1$, \eqref{eq:allocation} selects every prescribed one and no prescribed zero. For a prescribed final column, subdivide each group by its final bit, retain the tag through every split and force that bit on the last block. Permutations stay within tagged groups, so the proof still applies. Section~\ref{sec:data} uses both endpoints.
+
+\subsection{An exact distribution from pairs of transitions}\label{sec:lag}
+
+Let $A_t=\{i:X_{it}\ne X_{i,t+1}\}$. Define
+\[
+ R=\sum_{t=1}^{T-2}|A_t\cap A_{t+1}|,\qquad
+ L=\sum_{t=1}^{T-2}\sum_i X_{it}X_{i,t+2}.
+\]
+The first counts $010$ and $101$ windows, each once. A $111$ window contributes only to $L$. For three bits $a,b,c$, the reversal indicator is
+\[
+                (1-a)b(1-c)+a(1-b)c=b-ab-bc+ac .
+\]
+Summing over rows and windows gives
+\begin{equation}\label{eq:lag}
+ L-R=\sum_{t=1}^{T-2}(d_t+d_{t+1}-c_{t+1}).
+\end{equation}
+Fixing $c,d$ alone makes the two upper-tail tests identical. Under a tilt of \eqref{eq:exp} by $\exp(\theta L)$, positive $\theta$ favors more immediate reversals.
+
+View \eqref{eq:hist} as a layered graph. A live arc specifies an allocation from a reachable state to a state with positive completion count. Keep distinct allocations separate. Suppose arc $e$ fills a block of length $\ell$ and arc $f$ fills the next block. Write $h^e,k^e$ and $h^f,k^f$ for their respective starting histograms and allocations. In each intermediate group $g=(a,b)$ of size $m_g=h^f_{ab}$, let $u_g(e)$ count rows that just switched and $v_g(f)$ rows switching next. At the two block boundaries these counts are
+\[
+\begin{array}{ll}
+ u_{a,1}=k^e_{a+\ell,0}, & u_{a,0}=h^e_{a,1}-k^e_{a,1},\\[2pt]
+ v_{a,1}=h^f_{a,1}-k^f_{a,1}, & v_{a,0}=k^f_{a,0}.
+\end{array}
+\]
+Missing entries are zero. Apply the formulas within each final-bit tag when present. Reset $u$ to zero after the first block or a block of length $\ell\ge2$. A long block ends with two equal bits. On entry, count any reversal centered on the preceding singleton block \emph{before} resetting.
+
+\begin{theorem}[Reversal distribution]\label{thm:reverse}
+Initialize a first arc $e$ with polynomial $P_e(z)=W(e)$, its multiplicity in \eqref{eq:hist}. Propagate in time by
+\begin{align}
+ B_{m,u,v}(z)&=\sum_{j=0}^{v}\binom uj\binom{m-u}{v-j}z^j,\label{eq:local}\\
+ P_f(z)&=\sum_{e:\,\mathrm{head}(e)=\mathrm{tail}(f)}
+ P_e(z)\prod_g B_{m_g,u_g(e),v_g(f)}(z).\label{eq:join}
+\end{align}
+Here out-of-range binomial coefficients are zero. Summing $P_f$ over the final arcs gives $\sum_{X\in\F}z^{R(X)}$. After the live graph is available, the work is polynomial in $n,T$ per arc and per ordered pair of consecutive arcs.
+\end{theorem}
+
+\begin{proof}
+For any labelled prefix ending with $e$, there are exactly $\binom{u_g}j\binom{m_g-u_g}{v_g-j}$ choices in group $g$ producing $j$ immediate reversals on the next transition. Choosing switches determines the entire extension within that group. The groups are disjoint. Their polynomials multiply and the counts depend on the incoming arc only through $u_g$. This proves the propagation by induction. In particular $B_{m,u,v}(1)=\binom mv$ already accounts for the outgoing multiplicity. Multiplying by $W(f)$ a second time would overcount. Degrees are at most $n(T-2)$ for $T\ge2$, and each final coefficient is at most $N$.
+\end{proof}
+
+For $N=0$ return the zero polynomial. Otherwise we merge messages at each state with the same $u$ and evaluate at $z=N+1$. Each labelled prefix on a live arc has a completion, so at most $N$ such prefixes occur at any layer. Evaluated messages thus have $O((1+nT)\log(N+1))$ bits. The final base-$(N+1)$ digits give the exact frequencies. For statistics depending on many labelled pairs we use Proposition~\ref{prop:column} directly.
+
+\lead{Which reversal occurred?}
+To separate the counts of $010$ and $101$, use $z_1$ in \eqref{eq:local} for groups whose current bit is one and $z_0$ for groups whose current bit is zero. This gives their joint polynomial. One may set $z_1=z$ and $z_0=z^{U+1}$, where
+\[
+            U=\sum_{t=1}^{T-2}\min\{M_t(0,1),M_{t+1}(1,0)\}.
+\]
+Each $010$ uses both a gain and the subsequent loss, so its total is at most $U$. The remainder and quotient of the resulting exponent upon division by $U+1$ recover the two counts. Its range is polynomial in $n,T$.

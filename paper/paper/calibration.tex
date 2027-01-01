@@ -1,0 +1,28 @@
+\subsection{What conditioning on turnover buys}\label{sec:calibration}
+
+The 2000 margins permit a direct comparison of test sizes. Enumerating the $165{,}666$ matrices with those row and column totals gives 1,591 distinct overlap vectors. On this fixed-margin set consider the law
+\[
+                 \Pr_{\eta,q}(X=x\mid r,c)\ \propto\
+                 \eta^{\sum_t d_t(x)}q^{R(x)},\qquad \eta,q>0 .
+\]
+At $q=1$ this is a subfamily of the proposed null, with common adjacent effect $\log\eta$. In this calculation we integrate over the possible $d$ vectors. A margin-only test uses the uniform reference over all $165{,}666$ matrices for every observation. A conditional test uses the reference specific to its observed $d$. By \eqref{eq:lag}, $R$ and $L$ give the same conditional rejection region but different margin-only regions.
+
+\tabblock{%
+\begin{tabular}{rrrrrr}
+\toprule
+ &\multicolumn{3}{c}{Rejection probability at $q=1$}
+ &\multicolumn{2}{c}{Power at $q=2$}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}
+$\eta$ & Margins $R$ & Margins $L$ & Conditional & Conditional & Randomized\\
+\midrule
+$1/4$ & .4088 & .0312 & .0107 & .0277 & .1121\\
+$1/2$ & .1764 & .0157 & .0123 & .0321 & .1196\\
+$1$   & .0484 & .0113 & .0129 & .0411 & .1294\\
+$2$   & .0079 & .0191 & .0123 & .0527 & .1392\\
+$4$   & .0007 & .0544 & .0105 & .0580 & .1434\\
+$8$   & .00003 & .1476 & .0071 & .0509 & .1350\\
+\bottomrule
+\end{tabular}
+}{\label{tab:calibration}Exact operating characteristics at nominal level 0.05, rounded. The first four probability columns use inclusive upper tails. The final column uses a randomized conditional test that has size exactly 0.05 at every $\eta$.}
+
+At $\eta=1/4$ the uniform margin-only test of reversals rejects about 41\% of the time under the enlarged null. At $\eta=8$ the margin-only lag test rejects about 15\% of the time. These tests are calibrated for the narrower null $\eta=1$. The conditional test controls size throughout, at a cost in power from discreteness. One can randomize at the cutoff within each fiber, taking all larger values and just the fraction of the cutoff mass needed to attain 0.05. Table~\ref{tab:calibration} gives both versions under a twofold tilt per reversal. In the data analysis we retain the inclusive convention.

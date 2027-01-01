@@ -1,0 +1,77 @@
+\section{A conditional question about turnover}\label{sec:intro}
+
+How often does a newly detected species disappear at the next census, or a missing species return after one absence? These events require a gain or a loss in the first place. Randomizing a survey while fixing only prevalence and richness changes the number of opportunities for such reversals.
+
+Consider $n$ labelled rows observed on $T$ ordered occasions. Write $X_{it}=1$ for a detection. We fix
+\begin{equation}\label{eq:model}
+ r_i=\sum_{t=1}^T X_{it},\qquad c_t=\sum_{i=1}^n X_{it},\qquad
+ d_t=\sum_{i=1}^n X_{it}X_{i,t+1}\quad(1\le t<T).
+\end{equation}
+Let $\F(r,c,d)$ be the set of such binary matrices and $N=|\F(r,c,d)|$.
+At boundary $t$ the counts of $00,01,10,11$ transitions are the entries of
+\begin{equation}\label{eq:edges}
+ M_t=\begin{pmatrix}
+ n-c_t-c_{t+1}+d_t & c_{t+1}-d_t\\
+ c_t-d_t & d_t
+ \end{pmatrix}.
+\end{equation}
+Thus gains and losses are both fixed. Figure~\ref{fig:three} shows how the number of immediate reversals can still vary. A standard two-row update may be unable to change the panel at all. In our 2015 field example the only alternative changes four rows at once (Figure~\ref{fig:pair}).
+
+\figblock{%
+\begin{tikzpicture}[x=.395cm,y=.395cm]
+\foreach \offset/\ones/\val in {0/{1/1,2/1,4/1,5/1,2/2,3/2,4/2,3/3}/2,
+8/{2/1,3/1,4/1,5/1,1/2,2/2,4/2,3/3}/3,
+16/{1/1,2/1,3/1,4/1,2/2,4/2,5/2,3/3}/3}{
+  \begin{scope}[xshift=\offset*.395cm]
+  \foreach \i in {1,2,3} \foreach \j in {1,...,5}
+    \fill[black!10] (\j,-\i) rectangle ++(.94,.94);
+  \foreach \j/\i in \ones \fill[sea] (\j,-\i) rectangle ++(.94,.94);
+  \node[below] at (3.47,-3.1) {\small $R=\val$};
+  \end{scope}
+}
+\end{tikzpicture}
+}{\label{fig:three}The complete fiber for $r=(4,3,1)$, $c=(1,2,2,2,1)$ and $d=(1,1,1,1)$. Dark cells are ones. The total $R$ of $010$ and $101$ windows has upper tail $2/3$ at three.}
+
+\subsection{The law and its interpretation}
+
+One statistical justification is the joint exponential family
+\begin{equation}\label{eq:exp}
+ \Pr_{\alpha,\beta,\gamma}(X=x)
+ \ \propto\ \exp\{\alpha^\top r(x)+\beta^\top c(x)+\gamma^\top d(x)\}.
+\end{equation}
+The row parameters allow different prevalences. The column parameters allow common occasion effects. The adjacent interaction can change by boundary and is shared across rows. This is a binary graphical loglinear Rasch model with a path of local dependencies \cite{kreiner}. Conditional on \eqref{eq:model}, the nuisance parameters cancel and the distribution on \emph{labelled} matrices is uniform. The calculations below also apply if conditional uniformity is adopted directly. They need no estimate of $(\alpha,\beta,\gamma)$.
+
+For a prespecified upper-tail statistic $S$, draw $B$ independent uniform matrices conditional on the observed summaries. With independent randomness the observed value and the $B$ simulated values are exchangeable under the null. Hence
+\begin{equation}\label{eq:p}
+ p_{\rm MC}=\frac{1+\#\{j:S(X^{(j)})\ge S(X^{\rm obs})\}}{B+1}
+\end{equation}
+is super-uniform. Indeed the numerator is the rank from the top with ties placed last, which can only increase a randomly tie-broken rank \cite{phipson}. Exact sampling makes this a finite-sample test. Its reported rank can differ from the full conditional tail probability.
+
+\subsection{What the algorithms and lower bounds establish}
+
+Unless stated otherwise, rows and times are explicit. We count bit operations with random access to stored tables, charging for address lengths. The notation $\Ostar$ suppresses factors polynomial in $n,T$. Counts need at most $nT+1$ bits. We use independent fair bits for sampling.
+
+First check dimensions, integer bounds on $r,c$, equality of total sums and nonnegativity in \eqref{eq:edges}. Check any prescribed bits against all-zero and all-one rows before removing those rows. Deduct their contributions and repeat the margin checks. If no rows remain or $T=1$, the answer is immediate. We reuse $n,r,c,d$ for the reduced instance unless specified otherwise.
+
+\begin{itemize}
+\item Section~\ref{sec:grid} scans each row one bit at a time. For
+$H=\sum_{t<T}(M_t(0,1)+M_t(1,0))$ the algorithm needs at most $\Ostar(2^H)$ preprocessing. The sparse table also handles binary-encoded block lengths. We minimize a finer product bound and give a polynomial-space alternative for the explicit input.
+\item Section~\ref{sec:columns} gives a complementary column recursion. It yields both independent samples for arbitrary statistics and the exact distribution of immediate reversals.
+\item Section~\ref{sec:hard} gives a parsimonious reduction even when $c_t=1$. Supplying an observation does not remove the worst-case obstruction to sampling unless $\NP=\RP$.
+\item Section~\ref{sec:markov} proves an exponential lower bound on the degree needed to connect all row-pattern count tables. Even the one-interval submodel has degree $2^{\Theta(T)}$. Appendix~\ref{app:curvature} applies the construction to a question on degree and curvature constraints in graphs \cite{cz}.
+\item Section~\ref{sec:data} compares conditional tests and rejection costs on annual survey panels. The examples also show when conditioning leaves little variation.
+\end{itemize}
+
+\subsection{Relation to earlier work}\label{sec:related}
+
+\lead{Ecological null models}
+Species co-occurrence studies use fixed margins and checkerboard counts \cite{stone,miller}. Temporal applications include the bird assemblage analysis of Korňan, Svitok and Krištín \cite{kornan}. Cyclic shifts retain each row's circular profile, with consequences for temporal null models discussed by Kalyuzhny \cite{kalyuzhny}. Independent shifts generally change both $c$ and $d$. For single sequences, tests of Markov order use surrogates preserving transition counts \cite{pethel}. Independent row-wise surrogates need not preserve the totals at a given census. Our conditioning fixes aggregate turnover on a linear time axis. It allows each species' autocorrelation to vary.
+
+\lead{Fixed margins and time dependence}
+Network methods for exact tests sum over paths representing tables \cite{mehta}. The recursion of Miller and Harrison \cite[Theorem 3.1]{miller} exploits exchangeability among equal residual totals. We retain this idea, splitting each group by its previous bit to enforce \eqref{eq:edges}. Exact conditional inference for longitudinal Rasch-type designs also leads to fixed-margin sampling problems \cite{draxler}. Panova \cite{panova} and Liu and Meng \cite{liu} report $\shP$-completeness for ordinary binary margins under polynomial-time Turing reductions. Our hardness results concern a different restriction. Ordinary margins with $c_t=1$ alone give the elementary multinomial count $T!/\prod_i r_i!$.
+
+\lead{Markov bases}
+The conditional sampling framework of Diaconis and Sturmfels \cite{ds} relates connectivity of integer tables to binomial generators. For adjacent transition tables alone, the underlying path model is decomposable and admits degree-two swaps \cite{dobra,hara}. Swapping suffixes after a meeting can change row totals. We specify the extra statistic explicitly below, so that the degree claim concerns a linear model on word counts. A large Markov degree limits universal move sets. It says little by itself about the mixing of a particular data-dependent chain \cite{update}.
+
+\lead{Tomography and coloring}
+Fixed interval lengths and pointwise coverage are central to the Length Offsets construction of Bosboom et al.\ \cite{bosboom}. We identify its nested-panel consequence in Section~\ref{sec:hard}. With unit column totals, contracting identical columns instead gives a weighted path coloring problem related to Bentz \cite{bentz}. Our reduction uses unrestricted colors, two blocks per color and distinct target totals. The Markov-degree proof uses an interval representation related to three-direction tomography \cite{brunetti,xray} and the theory of three-way tables \cite{dlo}.

@@ -1,0 +1,43 @@
+\section{Hardness with one presence per column}\label{sec:hard}
+
+Suppose $c_t=1$ throughout. A matrix is a word of row labels, and $d_t$ specifies whether two consecutive labels agree. After contraction we must properly color a path, each vertex weighted by its block length, with total weight $r_i$ in color $i$. Bentz \cite[Theorem 2 and discussion]{bentz} reduces 3-Partition to weighted coloring on isolated vertices and discusses joining them using lists. We need no lists. If the number of blocks equals the number of positive row totals, each positive row gets one block. Comparing the two multisets of lengths suffices, and the count is the product of factorials of the multiplicities when they match. Allowing two blocks per row changes this conclusion.
+
+\begin{theorem}\label{thm:hard}
+Feasibility of \eqref{eq:model} is $\NP$-complete and counting is $\shP$-complete under parsimonious reductions. This holds for unit column totals, pairwise distinct positive row totals and $2n$ maximal blocks of pairwise distinct lengths satisfying $\max_j L_j<\min_i r_i$. These conditions force exactly two runs of ones in each row of every solution.
+\end{theorem}
+
+\begin{proof}
+Use Numerical 3-Dimensional Matching with distinct integers. Given sets $X,Y,Z$ of $n$ positive integers each, match one element from each into triples summing to $B$ with every element used once. The strong parsimonious hardness result of the MIT Hardness Group et al.\ \cite[Theorem 3]{tetris} allows polynomially bounded, distinct inputs. We take $n\ge2$ and the sum of the input numbers to be $nB$. If an element is at least $B$, one may output a fixed no-instance from the same construction, for example $X=\{1,2\}$, $Y=\{3,4\}$, $Z=\{5,9\}$, $B=12$.
+
+Put $M=4B+1$. Give the row indexed by $x\in X$ total
+\[
+                  r_x=3M+B-x.
+\]
+Use consecutive blocks of lengths $M+y$ for $y\in Y$, followed by blocks of lengths $2M+z$ for $z\in Z$. Set $d_t=1$ inside blocks and zero at every join. The total length equals $\sum_x r_x$. Only the join between the two families could put the two blocks of a matching triple next to each other. Choose $y_*,z_*$ with $y_*+z_*\notin B-X$, and put them last and first in their respective families. Such a pair exists. The sumset $Y+Z$ contains at least $2n-1>n$ values by increasing one summand and then the other through their sorted orders.
+
+Each row needs at least two blocks because every block is shorter than every row total. Thus each receives exactly two. Two $Y$ blocks are too short and two $Z$ blocks too long, so their lengths must sum as
+\[
+             (M+y)+(2M+z)=3M+B-x .
+\]
+The row assignment therefore decodes a matching. Conversely a matching assigns the blocks uniquely and respects every join, including the chosen incompatible join. The two maps are polynomial and inverse. The expanded time horizon is polynomial by strong hardness. A matrix is a polynomially checkable witness, and guessing its bits once gives membership in $\shP$.
+\end{proof}
+
+\begin{corollary}[A supplied observation]\label{cor:rp}
+Unless $\NP=\RP$, no randomized algorithm on all such observed matrices generates an exact uniform sample in expected polynomial time. Even polynomial time with total variation error at most $1/4$ would imply $\NP=\RP$.
+\end{corollary}
+
+\begin{proof}
+For a Boolean formula $\phi(z)$ introduce a selector $s$ and form
+\[
+            \left(\neg s\land\bigwedge_i\neg z_i\right)\lor(s\land\phi(z)).
+\]
+There is a known assignment with $s=0$. The alternatives correspond to satisfying assignments of $\phi$. Encode each gate of fan-in at most two by an equivalence and require output one. This gives clauses of length at most three with unique gate extensions. Simplify repeated literals and pad short clauses with fresh false variables if needed. Three such variables can be forced jointly to zero by seven clauses excluding the other assignments. The parsimonious reductions from 3-SAT in \cite[Theorem 3]{tetris} and Theorem~\ref{thm:hard} map solutions in polynomial time in both directions. In particular we can construct the observed matrix from the known assignment.
+
+Accept only a different valid matrix. On a yes-instance the alternatives together have uniform mass at least $1/2$. A polynomial-time sampler with total variation error at most $1/4$ thus succeeds with probability at least $1/4$. For an exact sampler, stop after four times its polynomial expectation bound. Markov's inequality bounds the timeout probability by $1/4$, again leaving success probability at least $1/4$. Three independent trials give success probability at least $1-(3/4)^3>1/2$ with no false positives.
+\end{proof}
+
+\lead{An inherited one-run case}
+A different restriction follows from the Length Offsets reduction of Bosboom et al.\ \cite[Theorems 2.4 and 3.1]{bosboom}. In their construction all intervals cover a common central point. The target coverage increases weakly to $n$ and then decreases weakly. Prescribing $d_t=\min(c_t,c_{t+1})$ forces inclusion of the smaller support in the larger at every boundary. Thus each row is an interval, and conversely any interval solution with that coverage gives the prescribed overlaps. Distinct lengths identify the labelled rows. This transfers their hardness to nested panels with varying column totals. Theorem~\ref{thm:hard} deals with constant unit totals, where one run per row is easy.
+
+\lead{Why a maximum-change bound is insufficient}
+In Theorem~\ref{thm:hard}, a boundary has at most one gain and one loss, yet $H=4n-2$. The single-exponential guarantee in Section~\ref{sec:grid} depends on the \emph{sum} over boundaries. It gives no claim of polynomial time for a fixed maximum alone.

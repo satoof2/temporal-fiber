@@ -1,0 +1,95 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1.04in,top=.99in,bottom=1.01in,headheight=14pt,headsep=16pt]{geometry}
+\usepackage{amsmath,amsthm,amssymb,mathtools,booktabs,array,enumitem}
+\usepackage{tikz,fancyhdr}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{ink}{HTML}{183349}
+\definecolor{sea}{HTML}{00645F}
+\definecolor{brick}{HTML}{A94426}
+\definecolor{mist}{HTML}{E5F2F0}
+\definecolor{sand}{HTML}{FBECE4}
+\usepackage[colorlinks,allcolors=sea,bookmarksnumbered=true]{hyperref}
+\newcommand{\authorname}{Ayu Tukimiya}
+\author{\authorname}
+\hypersetup{pdftitle={Exact sampling and Markov degree for binary panels with fixed margins and adjacent overlaps},pdfauthor={\authorname}}
+\setlength{\emergencystretch}{1.7em}
+\setlist{itemsep=2pt,topsep=5pt,leftmargin=1.65em}
+\setlist[description]{leftmargin=0pt,labelsep=.4em}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{sea}Exact sampling and Markov degree for binary panels}
+\fancyhead[R]{\small\color{ink}\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\raggedbottom
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-3ex plus -1ex minus -.2ex}{1.35ex plus .2ex}{\normalfont\large\bfseries\color{ink}\raggedright}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-2.5ex plus -1ex minus -.2ex}{1ex plus .2ex}{\normalfont\normalsize\bfseries\color{ink}\raggedright}}
+\makeatother
+\newtheoremstyle{result}{8pt}{8pt}{\itshape}{}{\normalfont\bfseries\color{ink}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem*{blockresult}{Corollary (Compressed input)}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\F}{\mathcal F}
+\newcommand{\V}{\mathcal V}
+\newcommand{\W}{\mathcal W}
+\newcommand{\bs}{\{0,1\}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\N}{\mathbb Z_{\ge 0}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\Ostar}{O^{*}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\RP}{\mathsf{RP}}
+\newcommand{\shP}{\#\mathsf P}
+\newcommand{\lead}[1]{\par\smallskip\noindent{\bfseries\color{sea}#1.}\enspace}
+\newcommand{\figblock}[2]{\par\medskip\noindent\begin{minipage}{\linewidth}\centering#1\par\smallskip\raggedright\small\refstepcounter{figure}\textbf{\color{sea}Figure \thefigure.} #2\end{minipage}\par\medskip}
+\newcommand{\tabblock}[2]{\par\medskip\noindent\begin{minipage}{\linewidth}\centering\small\renewcommand{\arraystretch}{1.13}#1\par\smallskip\raggedright\refstepcounter{table}\textbf{\color{sea}Table \thetable.} #2\end{minipage}\par\medskip}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\begin{document}
+\thispagestyle{empty}
+{\raggedright\LARGE\bfseries\color{ink}
+Exact sampling and Markov degree for binary panels with fixed margins and adjacent overlaps\par}
+\medskip
+\noindent{\large\color{sea}\authorname}\par
+\medskip
+\begingroup\small
+\noindent\textbf{Abstract.}
+We study binary panels conditional on each row total, each column total and the number of rows present on both sides of each time boundary. This null model fixes how many species enter and leave at each census while allowing their identities to vary.
+We give a direct uniform sampler with $\Ostar(2^H)$ preprocessing for $H$ individual changes and polynomial expected time per draw. A greedy basis minimizes the counter box among linearly sufficient nonnegative integer statistics additive over adjacent pairs. A second algorithm groups rows by remaining total and last bit. It also computes the exact distribution of immediate reversals by joining consecutive transitions.
+Feasibility is NP-complete and counting is $\shP$-complete even with one presence per column and two runs per row. In the table of row-pattern frequencies, adding the row-score distribution to the adjacent margins forces Markov degree at least exponential in the number of columns, with matching exponential order on the interval submodel. The proof also gives exponential primitive degree for the degree and curvature constraints of Coons and Zucal. In Portal Project data, feasible checkerboard switches fail to connect 21 of 29 small nontrivial annual fibers examined. Across 43 years we observe 301 immediate reversals against a conditional mean of 265.3, rising to 287.4 after controlling for endpoints and species-specific persistence.
+\par\endgroup
+\input{paper/introduction}
+\input{paper/counters}
+\input{paper/columns}
+\input{paper/complexity}
+\input{paper/markov}
+\input{paper/application}
+\input{paper/discussion}
+\subsection*{Formal verification in Lean}
+The Lean 4 development is available at
+\url{https://github.com/satoof2/temporal-fiber}.
+It formalizes the minimum-volume selection argument, exact counting and
+uniform sampling by rank, and the finite-difference and compressed variants.
+For the column method it relates the grouped recursion to labelled panels
+and recovers the joint counts of the patterns $010$ and $101$.
+The complexity development includes the counting and decision reductions
+and the conditional consequences for randomized sampling.
+The move-degree proofs cover the exponential lower bounds for both models,
+the upper bound for the interval model, and the forest construction in
+the appendix.
+
+The sampling proofs assume independent fair bits. Resource bounds refer
+to the operations and storage charged in the formal model. The propagation
+bound starts with the transition graph. The repository lists the hypotheses
+and scope of the individual results. The empirical analysis, seeded runs
+and timing measurements are outside the formalization.
+
+\appendix
+\input{paper/curvature}
+\clearpage
+\input{paper/references}
+\end{document}
