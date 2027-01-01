@@ -82,9 +82,13 @@ The move-degree proofs cover the exponential lower bounds for both models,
 the upper bound for the interval model, and the forest construction in
 the appendix.
 
-The sampling proofs assume independent fair bits. Resource bounds refer
-to the operations and storage charged in the formal model. The propagation
-bound starts with the transition graph. The repository lists the hypotheses
+The sampling proofs assume independent fair bits. The resource bounds
+use the random-access model with charges for address lengths. The dense
+setup bound assumes a prepared pin table. Preprocessing and decoding
+are verified separately, so these results do not certify a single
+machine execution from raw requests through reconstruction of the panel.
+Column sampling reuses precomputed cumulative tables. The propagation
+bound starts with the live transition graph and its completion counts. The repository lists the hypotheses
 and scope of the individual results. The empirical analysis, seeded runs
 and timing measurements are outside the formalization.
 

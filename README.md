@@ -34,7 +34,15 @@ The links below open Lean source files. The theorem statements give the precise 
 | Theorem 8 and Lemmas 9–11 | [Lower](TemporalFiber/Lower.lean), [Upper](TemporalFiber/Upper.lean), [LabelMoves](TemporalFiber/LabelMoves.lean) | Exponential lower bounds for both models. The exponential upper bound concerns the interval model. |
 | Corollary 12 | [Curvature](TemporalFiber/Curvature.lean), [Graphs](TemporalFiber/Graphs.lean) | Curvature constraints and the labelled forest construction. |
 
-Resource bounds concern the operations and storage charged by the definitions in Lean. They do not certify a Python implementation or measured runtime. The empirical study, seeded simulations, input files and numerical results are outside the formalization.
+### Reading the cost bounds
+
+The random-access model charges for address lengths, arithmetic, reads and writes. Space bounds use the peak storage of the specified buffers. Several hypotheses matter when applying these bounds.
+
+- The dense setup bound assumes a prepared pin table. The core dense and streaming results require at least two columns, local feasibility and consistent totals. Preprocessing handles degenerate inputs separately.
+- Sparse lookup uses array-style access at the specified prices. Column sampling uses precomputed cumulative tables shared across draws.
+- The reversal propagation bound assumes the live transition graph and completion counts are available. It excludes the cost of finding that graph.
+
+These component results do not give a single machine execution theorem from an arbitrary request stream through early returns and restoration of constant rows. They do not certify a Python implementation or measured runtime. The empirical study, seeded simulations, input files and numerical results are outside the formalization.
 
 ## Paper and attribution
 
